@@ -1,0 +1,20 @@
+name: Run Apex Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run AER tests
+        uses: octoberswimmer/aer-dist@main
+        with:
+          source: src
+        env:
+          AER_LICENSE_KEY: ${{ secrets.AER_LICENSE_KEY }}

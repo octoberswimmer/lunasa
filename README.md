@@ -1,3 +1,5 @@
+[![Run Apex Tests](https://github.com/octoberswimmer/lunasa/actions/workflows/tests.yml/badge.svg)](https://github.com/octoberswimmer/lunasa/actions/workflows/tests.yml)
+
 # Lunasa
 ## Drag-and-Drop Account Appointment Scheduler for Salesforce
 
