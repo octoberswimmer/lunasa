@@ -25,7 +25,9 @@ private class CalendarControllerTest {
 	@isTest static void getTimezone_returns_a_timezone() {
 		CalendarController calendarController = new CalendarController(null);
 		String timezone = calendarController.getTimezone();
-		System.assert(Pattern.matches('[a-zA-Z_\\-]+/[a-zA-Z_\\-/]+', timezone),
+		// A TimeZoneSidKey is an Area/Location name such as America/Chicago,
+		// or GMT, which has no area.
+		System.assert(Pattern.matches('[a-zA-Z_\\-]+(/[a-zA-Z_\\-/]+)?', timezone),
 				timezone + ' is a time zone');
 	}
 
