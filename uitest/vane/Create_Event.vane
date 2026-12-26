@@ -1,0 +1,31 @@
+test "Dragging an account to a day creates an event for the account"
+
+permission sets Scheduler_Test_User
+
+// The six other accounts give the first list the page shows two pages or
+// more, so "Page 1 of 1" appears only when the list view selected below has
+// loaded. The drag starts after that: a request that ends during a drag
+// draws the calendar again, and the calendar then loses the drag.
+setup {
+	load "data/other-accounts.json"
+	record acme = Account(Name = "Acme Lunasa Test", Site = "Lunasa Test", Phone = "555-0100")
+}
+
+open tab Account_Scheduler
+within page "Calendar" {
+	select "Scheduler Test: Accounts" in css "select.select-list-view"
+	expect text "Page 1 of 1"
+	drag heading "Acme Lunasa Test" to css ".fc-time-grid td.fc-day.fc-today"
+	within dialog matching /^Edit / {
+		expect link "Acme Lunasa Test"
+		expect checkbox "All-Day Event" unchecked
+		fill input "Subject" with "Lunasa test visit"
+		fill input "Description" with "Walk the warehouse"
+		click button "Save"
+	}
+	expect dialog matching /^Edit / hidden
+	expect text "Lunasa test visit"
+}
+expect query [SELECT Subject, Description, IsAllDayEvent, DurationInMinutes FROM Event WHERE WhatId = :acme AND ActivityDate = TODAY] = {
+	(Subject = "Lunasa test visit", Description = "Walk the warehouse", IsAllDayEvent = false, DurationInMinutes = 60)
+}

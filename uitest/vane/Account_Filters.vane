@@ -1,0 +1,31 @@
+test "The letter buttons and the search box filter the account list"
+
+permission sets Scheduler_Test_User
+
+setup {
+	record acme = Account(Name = "Acme Lunasa Test", Site = "Lunasa Test")
+	record globex = Account(Name = "Globex Lunasa Test", Site = "Lunasa Test")
+}
+
+open tab Account_Scheduler
+within page "Calendar" {
+	select "Scheduler Test: Accounts" in css "select.select-list-view"
+	expect heading "Acme Lunasa Test"
+	expect heading "Globex Lunasa Test"
+
+	click button "G"
+	expect heading "Acme Lunasa Test" hidden
+	expect heading "Globex Lunasa Test"
+
+	click button "All"
+	expect heading "Acme Lunasa Test"
+	expect heading "Globex Lunasa Test"
+
+	fill input "Search" with "Acme"
+	expect heading "Globex Lunasa Test" hidden
+	expect heading "Acme Lunasa Test"
+
+	clear input "Search"
+	expect heading "Globex Lunasa Test"
+	expect heading "Acme Lunasa Test"
+}

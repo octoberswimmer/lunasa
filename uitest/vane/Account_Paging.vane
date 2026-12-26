@@ -1,0 +1,36 @@
+test "The account list shows five accounts on a page"
+
+permission sets Scheduler_Test_User
+
+// The six other accounts give the first list the page shows three pages or
+// more, so "Page 1 of 2" appears only when the list view selected below has
+// loaded.
+setup {
+	load "data/other-accounts.json"
+	record a = Account(Name = "Alpha Lunasa Test", Site = "Lunasa Test")
+	record b = Account(Name = "Bravo Lunasa Test", Site = "Lunasa Test")
+	record c = Account(Name = "Charlie Lunasa Test", Site = "Lunasa Test")
+	record d = Account(Name = "Delta Lunasa Test", Site = "Lunasa Test")
+	record e = Account(Name = "Echo Lunasa Test", Site = "Lunasa Test")
+	record f = Account(Name = "Foxtrot Lunasa Test", Site = "Lunasa Test")
+}
+
+open tab Account_Scheduler
+within page "Calendar" {
+	select "Scheduler Test: Accounts" in css "select.select-list-view"
+	expect text "Page 1 of 2"
+	expect count of heading containing "Lunasa Test" = 5
+	expect heading "Alpha Lunasa Test"
+	expect heading "Foxtrot Lunasa Test" hidden
+	expect button "Prev" disabled
+
+	click button "Next"
+	expect text "Page 2 of 2"
+	expect heading "Foxtrot Lunasa Test"
+	expect heading "Alpha Lunasa Test" hidden
+	expect button "Next" disabled
+
+	click button "Prev"
+	expect text "Page 1 of 2"
+	expect heading "Alpha Lunasa Test"
+}

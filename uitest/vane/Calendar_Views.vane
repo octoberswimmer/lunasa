@@ -1,0 +1,25 @@
+test "The calendar shows a week or a month and moves between them"
+
+permission sets Scheduler_Test_User
+
+open tab Account_Scheduler
+within page "Calendar" {
+	// A week in one month is "Dec 20 – 26, 2026", a week in two months
+	// "Nov 29 – Dec 5, 2026", and a week in two years "Dec 27, 2026 – Jan 2,
+	// 2027".
+	expect heading matching /^[A-Z][a-z]{2} \d+(, \d{4})? – .*\d{4}$/
+	expect button "today" disabled
+
+	click button "next"
+	expect button "today" enabled
+	click button "today"
+	expect button "today" disabled
+
+	click button "month"
+	expect heading matching /^[A-Z][a-z]+ \d{4}$/
+	click button "prev"
+	expect button "today" enabled
+
+	click button "week"
+	expect heading matching /^[A-Z][a-z]{2} \d+(, \d{4})? – .*\d{4}$/
+}

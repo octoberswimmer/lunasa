@@ -1,0 +1,30 @@
+test "Canceling the form leaves the event as it was"
+
+permission sets Scheduler_Test_User
+
+setup {
+	record acme = Account(Name = "Acme Lunasa Test")
+	apex {
+		Account acme = [SELECT Id FROM Account WHERE Name = 'Acme Lunasa Test' ORDER BY CreatedDate DESC LIMIT 1];
+		insert new Event(
+			Subject = 'Lunasa test visit',
+			WhatId = acme.Id,
+			StartDateTime = DateTime.newInstance(Date.today(), Time.newInstance(10, 0, 0, 0)),
+			DurationInMinutes = 60
+		);
+	}
+}
+
+open tab Account_Scheduler
+within page "Calendar" {
+	click text "Lunasa test visit"
+	within dialog matching /^Edit / {
+		fill input "Subject" with "Lunasa test call"
+		click button "Cancel"
+	}
+	expect dialog matching /^Edit / hidden
+	expect text "Lunasa test visit"
+}
+expect query [SELECT Subject FROM Event WHERE WhatId = :acme] = {
+	(Subject = "Lunasa test visit")
+}

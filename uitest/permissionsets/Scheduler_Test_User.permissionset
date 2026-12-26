@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>CalendarController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>For the user of the tests in uitest/vane: the Account Scheduler tab, its page, and the Type field of Event, which the page reads and no profile of a new org can read. Task.Type is listed too: an org has one permission on Type for both.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Type</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Type</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Scheduler Test User</label>
+    <pageAccesses>
+        <apexPage>Calendar</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <tabSettings>
+        <tab>Account_Scheduler</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

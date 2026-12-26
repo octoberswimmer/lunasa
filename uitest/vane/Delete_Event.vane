@@ -1,0 +1,30 @@
+test "An event is deleted from its form after a confirmation"
+
+permission sets Scheduler_Test_User
+
+setup {
+	record acme = Account(Name = "Acme Lunasa Test")
+	apex {
+		Account acme = [SELECT Id FROM Account WHERE Name = 'Acme Lunasa Test' ORDER BY CreatedDate DESC LIMIT 1];
+		insert new Event(
+			Subject = 'Lunasa test visit',
+			WhatId = acme.Id,
+			StartDateTime = DateTime.newInstance(Date.today(), Time.newInstance(10, 0, 0, 0)),
+			DurationInMinutes = 60
+		);
+	}
+}
+
+open tab Account_Scheduler
+within page "Calendar" {
+	click text "Lunasa test visit"
+	within dialog "Edit Lunasa test visit" {
+		click button "Delete"
+	}
+	within dialog "Are you sure?" {
+		expect text "The event will be permanently deleted. Are you sure you wish to proceed?"
+		click button "Delete"
+	}
+	expect text "Lunasa test visit" hidden
+}
+expect query [SELECT Id FROM Event WHERE WhatId = :acme] is empty

@@ -1,0 +1,33 @@
+test "Dragging an event to another day changes its date"
+
+permission sets Scheduler_Test_User
+
+setup {
+	record acme = Account(Name = "Acme Lunasa Test", Site = "Lunasa Test")
+	apex {
+		Account acme = [SELECT Id FROM Account WHERE Name = 'Acme Lunasa Test' ORDER BY CreatedDate DESC LIMIT 1];
+		insert new Event(
+			Subject = 'Lunasa test visit',
+			WhatId = acme.Id,
+			StartDateTime = DateTime.newInstance(Date.today(), Time.newInstance(10, 0, 0, 0)),
+			DurationInMinutes = 60
+		);
+	}
+}
+
+expect query [SELECT Id FROM Event WHERE WhatId = :acme AND ActivityDate = TODAY] count = 1
+
+open tab Account_Scheduler
+within page "Calendar" {
+	click button "month"
+	expect text "Lunasa test visit"
+	// The page count is the last part of the page to load. A request that
+	// ends during a drag draws the calendar again, and the calendar then
+	// loses the drag.
+	expect text matching /^Page 1 of \d+$/
+	drag text "Lunasa test visit" to css ".fc-day-grid td.fc-day.fc-future" nth 1
+	expect text "Lunasa test visit"
+}
+expect query [SELECT DurationInMinutes FROM Event WHERE WhatId = :acme AND ActivityDate > TODAY] = {
+	(DurationInMinutes = 60)
+}

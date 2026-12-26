@@ -1,0 +1,23 @@
+test "The scheduler lists the accounts of the selected list view"
+
+permission sets Scheduler_Test_User
+
+setup {
+	record acme = Account(Name = "Acme Lunasa Test", Site = "Lunasa Test", Phone = "555-0100", Type = "Prospect")
+	record globex = Account(Name = "Globex Lunasa Test", Site = "Lunasa Test", Phone = "555-0199")
+}
+
+open tab Account_Scheduler
+within page "Calendar" {
+	select "Scheduler Test: Accounts" in css "select.select-list-view"
+	expect count of heading containing "Lunasa Test" = 2
+	expect heading "Acme Lunasa Test"
+	expect heading "Globex Lunasa Test"
+	expect text "555-0100"
+	expect text "555-0199"
+	expect text "Page 1 of 1"
+
+	select "Scheduler Test: Prospects" in css "select.select-list-view"
+	expect heading "Globex Lunasa Test" hidden
+	expect heading "Acme Lunasa Test"
+}

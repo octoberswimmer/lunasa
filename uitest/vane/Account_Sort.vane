@@ -1,0 +1,20 @@
+test "The sort direction button reverses the order of the accounts"
+
+permission sets Scheduler_Test_User
+
+setup {
+	record acme = Account(Name = "Acme Lunasa Test", Site = "Lunasa Test")
+	record globex = Account(Name = "Globex Lunasa Test", Site = "Lunasa Test")
+}
+
+open tab Account_Scheduler
+within page "Calendar" {
+	select "Scheduler Test: Accounts" in css "select.select-list-view"
+	expect count of heading containing "Lunasa Test" = 2
+	expect heading containing "Lunasa Test" nth 1 = "Acme Lunasa Test"
+	expect heading containing "Lunasa Test" nth 2 = "Globex Lunasa Test"
+
+	click button "Toggle Sort Direction"
+	expect heading containing "Lunasa Test" nth 1 = "Globex Lunasa Test"
+	expect heading containing "Lunasa Test" nth 2 = "Acme Lunasa Test"
+}
